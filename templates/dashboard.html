@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Smart Energy{% endblock %}
+{% block content %}
+<section class="page-heading" id="home-section">
+  <div>
+    <div class="eyebrow">HOME OVERVIEW</div>
+    <h1>Your energy at a glance</h1>
+    <p class="muted">Track usage records, estimate costs, and spot energy trends.</p>
+  </div>
+  <div class="heading-actions"><span class="status-pill"><span class="status-dot"></span> Demo / manual data</span><button id="install-app-button" class="button button-secondary hidden" type="button">Install app</button></div>
+</section>
+
+<div id="error-banner" class="flash error hidden" role="alert"></div>
+
+<section class="metric-grid" aria-label="Energy summary">
+  <article class="metric-card">
+    <div class="metric-label">Monthly energy</div>
+    <div class="metric-value"><span id="monthly-kwh">—</span><small>kWh</small></div>
+    <div class="metric-foot" id="monthly-mode">Loading data…</div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-label">Estimated energy cost</div>
+    <div class="metric-value"><small>₹</small><span id="bill">—</span></div>
+    <div class="metric-foot">Based on your saved tariff</div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-label">Appliances tracked</div>
+    <div class="metric-value"><span id="appliance-count">—</span></div>
+    <div class="metric-foot">Devices in your list</div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-label">Average daily use</div>
+    <div class="metric-value"><span id="daily-average">—</span><small>kWh</small></div>
+    <div class="metric-foot">Estimated or recorded average</div>
+  </article>
+</section>
+
+<section class="content-grid" id="analytics-section">
+  <article class="panel chart-panel">
+    <div class="panel-heading">
+      <div><h2>Usage history</h2><p class="muted">Daily energy readings for the last 7 days</p></div>
+      <span class="chart-tag" id="trend-mode">Loading</span>
+    </div>
+    <div class="chart-container"><canvas id="trend-chart" aria-label="Daily energy usage chart"></canvas></div>
+  </article>
+  <article class="panel chart-panel">
+    <div class="panel-heading">
+      <div><h2>Appliance breakdown</h2><p class="muted">Estimated monthly kWh by device</p></div>
+    </div>
+    <div class="chart-container"><canvas id="appliance-chart" aria-label="Appliance energy consumption chart"></canvas></div>
+  </article>
+</section>
+
+<section class="content-grid lower-grid" id="appliances-section">
+  <article class="panel">
+    <div class="panel-heading"><div><h2>Appliances</h2><p class="muted">Estimated monthly consumption</p></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Appliance</th><th>Power</th><th>Hours/day</th><th>Monthly use</th></tr></thead>
+        <tbody id="appliance-rows"><tr><td colspan="4">Loading appliances…</td></tr></tbody>
+      </table>
+    </div>
+  </article>
+  <article class="panel add-panel">
+    <div class="panel-heading"><div><h2>Add an appliance</h2><p class="muted">Estimate its energy use</p></div></div>
+    <form id="appliance-form" class="form-stack compact">
+      <label>Appliance name<input name="name" required maxlength="80" placeholder="e.g. Water heater"></label>
+      <div class="form-row">
+        <label>Power (watts)<input name="watts" type="number" min="1" max="100000" step="any" required placeholder="1000"></label>
+        <label>Hours/day<input name="hours_per_day" type="number" min="0" max="24" step="0.25" required placeholder="2"></label>
+      </div>
+      <label>Days used per month<input name="days_per_month" type="number" min="1" max="31" value="30" required></label>
+      <button class="button button-primary" type="submit">Add appliance</button>
+      <p id="appliance-message" class="muted small" aria-live="polite"></p>
+    </form>
+  </article>
+</section>
+
+<section class="content-grid lower-grid">
+  <article class="panel">
+    <div class="panel-heading"><div><h2>Record actual usage</h2><p class="muted">Enter a reading from a meter or appliance log</p></div></div>
+    <form id="reading-form" class="form-stack compact">
+      <label>Appliance (optional)
+        <select name="appliance_id" id="reading-appliance">
+          <option value="">General meter reading</option>
+        </select>
+      </label>
+      <div class="form-row">
+        <label>Energy used (kWh)<input name="energy_kwh" type="number" min="0.01" max="1000000" step="any" required placeholder="e.g. 3.5"></label>
+        <label>Reading date<input name="recorded_date" id="reading-date" type="date" required></label>
+      </div>
+      <button class="button button-primary" type="submit">Save usage reading</button>
+      <p id="reading-message" class="muted small" aria-live="polite"></p>
+    </form>
+  </article>
+  <article class="panel">
+    <div class="panel-heading"><div><h2>Electricity tariff</h2><p class="muted">Set your cost per kWh (unit)</p></div></div>
+    <form id="tariff-form" class="form-stack compact">
+      <label>Tariff (₹ per kWh)<input name="tariff_per_kwh" id="tariff-input" type="number" min="0.01" max="10000" step="0.01" required value="7"></label>
+      <button class="button button-primary" type="submit">Save tariff</button>
+      <p id="tariff-message" class="muted small" aria-live="polite"></p>
+    </form>
+    <p class="muted small">Use the energy rate from your electricity bill. Taxes, fixed charges, and slab rates may change the final bill.</p>
+  </article>
+</section>
+
+
+<section class="panel budget-panel">
+  <div class="panel-heading">
+    <div><h2>Monthly bill budget</h2><p class="muted">Set a target and get a warning when your estimated bill approaches it.</p></div>
+    <span id="budget-status" class="budget-status">Loading</span>
+  </div>
+  <div class="budget-progress-track" role="progressbar" aria-label="Monthly budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budget-progress">
+    <div id="budget-progress-fill" class="budget-progress-fill"></div>
+  </div>
+  <div class="budget-stats">
+    <div><span class="metric-label">Estimated bill this month</span><strong id="budget-current">₹—</strong></div>
+    <div><span class="metric-label">Monthly budget</span><strong id="budget-target">₹—</strong></div>
+    <div><span class="metric-label">Budget used</span><strong id="budget-percent">—%</strong></div>
+  </div>
+  <p id="budget-alert" class="budget-alert muted" role="status">Loading budget status…</p>
+  <form id="budget-form" class="budget-form">
+    <label>Monthly budget (₹)<input id="budget-input" name="monthly_budget" type="number" min="1" max="100000000" step="0.01" required value="2000"></label>
+    <button class="button button-primary" type="submit">Save budget</button>
+  </form>
+  <p id="budget-message" class="muted small" aria-live="polite"></p>
+  <p class="muted small">This warning uses your current tariff and the dashboard's monthly usage total (saved readings when available, otherwise appliance estimates). It is an estimate, not a utility bill.</p>
+</section>
+
+<section class="panel device-panel" id="devices-section">
+  <div class="panel-heading">
+    <div><h2>Smart meter devices</h2><p class="muted">Register a future meter or gateway. No hardware is connected until you install and configure a device.</p></div>
+    <span class="status-pill"><span class="status-dot"></span> IoT-ready</span>
+  </div>
+  <div id="device-list" class="device-list"><p class="muted">Loading devices…</p></div>
+  <form id="device-form" class="device-form">
+    <label>Device name<input name="name" required maxlength="80" placeholder="e.g. Main board meter"></label>
+    <label>Device type<select name="device_type"><option value="main-meter">Main meter</option><option value="appliance-meter">Appliance/circuit meter</option><option value="gateway">IoT gateway</option></select></label>
+    <label>Supply<select name="phase_type"><option value="single-phase">Single-phase</option><option value="three-phase">Three-phase</option></select></label>
+    <button class="button button-primary" type="submit">Register device</button>
+  </form>
+  <p id="device-message" class="muted small" aria-live="polite"></p>
+  <div id="device-token-box" class="device-token-box hidden">
+    <strong>Copy this device token now</strong>
+    <p class="muted small">It is shown only once. Keep it secret and configure it on your gateway.</p>
+    <code id="device-token-value"></code>
+    <button id="copy-device-token" class="button button-secondary" type="button">Copy token</button>
+  </div>
+  <details class="device-api-help"><summary>Hardware integration API</summary>
+    <p class="muted small">Send JSON over HTTPS to <code>/api/iot/readings</code> with headers <code>X-Device-ID</code> and <code>X-Device-Token</code>. Example payload:</p>
+    <pre><code>{"voltage_v":230.1,"current_a":4.2,"active_power_w":850,"power_factor":0.96,"energy_import_kwh":123.456}</code></pre>
+    <p class="muted small">Energy is a cumulative kWh counter. The backend records positive counter differences as usage. Never expose device tokens in an app or public repository.</p>
+  </details>
+</section>
+
+<section class="panel report-panel" id="reports-section">
+  <div class="panel-heading"><div><h2>Historical usage report</h2><p class="muted">Select a date range, review daily usage, and export CSV.</p></div></div>
+  <form id="report-form" class="report-controls">
+    <label>Start date<input type="date" name="start" id="report-start" required></label>
+    <label>End date<input type="date" name="end" id="report-end" required></label>
+    <button class="button button-primary" type="submit">Generate report</button>
+    <button class="button button-secondary" type="button" id="export-csv">Export CSV</button>
+  </form>
+  <p id="report-message" class="muted small" role="status"></p>
+  <div id="report-summary" class="report-summary hidden">
+    <div><span class="metric-label">Period energy</span><strong id="report-total">0 kWh</strong></div>
+    <div><span class="metric-label">Estimated cost</span><strong id="report-cost">₹0.00</strong></div>
+    <div><span class="metric-label">Tariff used</span><strong id="report-tariff">₹0.00/kWh</strong></div>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Date</th><th>Energy (kWh)</th><th>Readings</th><th>Estimated cost</th></tr></thead><tbody id="report-rows"><tr><td colspan="4">Choose dates and generate a report.</td></tr></tbody></table></div>
+  <p class="muted small">Days with no saved readings appear as 0 kWh. Report cost uses your current tariff.</p>
+</section>
+
+<section class="panel">
+  <div class="panel-heading"><div><h2>Recent usage records</h2><p class="muted">Saved readings, newest first</p></div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Source</th><th>Appliance / meter</th><th>Energy</th></tr></thead>
+      <tbody id="reading-rows"><tr><td colspan="4">Loading readings…</td></tr></tbody>
+    </table>
+  </div>
+</section>
+<p id="data-note" class="data-note"></p>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

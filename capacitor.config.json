@@ -1,0 +1,9 @@
+{
+  "appId": "com.smartenergy.tracker",
+  "appName": "Smart Energy Tracker",
+  "webDir": "www",
+  "server": {
+    "url": "http://10.207.35.213:5000",
+    "cleartext": true
+  }
+}

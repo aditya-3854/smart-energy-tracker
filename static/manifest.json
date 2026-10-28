@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Smart Energy Tracker",
+  "short_name": "Smart Energy",
+  "description": "Track household electricity usage, estimated bills, reports and connected energy meters.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f7f5",
+  "theme_color": "#137a4b",
+  "icons": [
+    { "src": "/static/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/static/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
